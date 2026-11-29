@@ -1,0 +1,25 @@
+start: definition* dictionary
+definition: "(" "define" NAME value ")"
+dictionary: "{" pair* "}"
+pair: NAME "=" value
+
+?value: NUMBER -> number
+      | dictionary
+      | "$[" expr "]" -> substitution
+
+?expr: expr "+" atom -> add
+     | expr "-" atom -> sub
+     | atom
+
+?atom: NUMBER -> number
+     | PLAIN -> number
+     | NAME -> constant
+     | "pow" "(" expr "," expr ")" -> power
+     | "abs" "(" expr ")" -> absolute
+     | "(" expr ")"
+
+NUMBER.2: /[+-]?\d+\.?\d*[eE][+-]?\d+/
+PLAIN: /[+-]?\d+(?:\.\d*)?/
+NAME: /[_a-zA-Z]+/
+%ignore /<#[\s\S]*?#>/
+%ignore /\s+/
